@@ -1,0 +1,16 @@
+# Raw data (downloaded, not committed — see data/README.md)
+data/cmapss/
+data/cmapss.zip
+data/cmapss_download/
+data/cmapss_unzipped/
+
+# Local environment and caches
+.venv/
+__pycache__/
+*.pyc
+
+# Build scratch (builders themselves are committed)
+.build/kaggle_out_*/
+.build/train_nb03.py
+.build/push_kernel_*.py
+.build/create_dataset_*.py
