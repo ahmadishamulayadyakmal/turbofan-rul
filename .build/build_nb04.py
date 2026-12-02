@@ -77,7 +77,12 @@ for fd in SUBSETS:
     Xtr = build_features(tr, sensors)
     ytr = clip_rul(tr["rul"].values)
     groups = tr["unit"].values
-    model = HistGradientBoostingRegressor(max_iter=200, learning_rate=0.05,
+    # SAME HistGB configuration as Notebook 02 (150 iterations, lr 0.08):
+    # Notebook 04 used to retrain with different hyperparameters (200/0.05),
+    # which is why its baseline table disagreed with 02_baseline_results.csv.
+    # With identical hyperparameters the two tables must agree in the same
+    # environment; the cross-check below asserts it.
+    model = HistGradientBoostingRegressor(max_iter=150, learning_rate=0.08,
                                           max_leaf_nodes=63, random_state=0)
     cv_pred = cross_val_predict(model, Xtr.drop(columns=["unit", "cycle"]), ytr,
                                 groups=groups, cv=GroupKFold(5), n_jobs=1)
@@ -100,6 +105,24 @@ for fd in SUBSETS:
     print(f"{fd} baseline: leave-engines-out RMSE={cv_rmse:.2f} | "
           f"test RMSE={t_rmse:.2f} MAE={t_mae:.2f} PHM08={phm08_score(err):.1f}")
 base = pd.DataFrame(baseline_rows)
+# Cross-check against Notebook 02's saved baseline table (same environment,
+# same HistGB configuration, so test RMSE must match). On Kaggle this reads
+# the session-output file from the turbofan-rul-outputs dataset (v2); locally
+# it reads outputs/02_baseline_results.csv.
+from pathlib import Path as _P2
+cands02 = [_P2("02_baseline_results.csv"),
+           _P2("outputs/02_baseline_results.csv"),
+           _P2("../outputs/02_baseline_results.csv"),
+           _P2("/kaggle/input/datasets/ahmadishamul/turbofan-rul-outputs/02_baseline_results.csv"),
+           _P2("/kaggle/input/turbofan-rul-outputs/02_baseline_results.csv")]
+p02 = next((c for c in cands02 if c.exists()), None)
+assert p02 is not None, "02_baseline_results.csv not found (run Notebook 02 first)"
+nb02 = pd.read_csv(p02)
+print("Baseline table loaded from", p02)
+for _, r in base.iterrows():
+    ref = nb02[(nb02["subset"] == r["subset"]) & (nb02["model"] == "HistGB")]["rmse"].iloc[0]
+    assert abs(r["test RMSE"] - ref) < 0.05, (r["subset"], r["test RMSE"], ref)
+print("Baseline test RMSE matches Notebook 02's table (HistGB, within 0.05).")
 base''')
 
 md(nb, "## 3. LSTM test predictions (from Notebook 03)")
@@ -187,19 +210,23 @@ print("Headline protocol of this project: leave-engines-out + official test set.
 
 md(nb, """## Findings
 
-- **Headline (official test, last cycle): the LSTM beats the gradient-boosting
-  baseline on all four subsets** — RMSE 16.44 vs 17.83 (FD001), 27.94 vs
-  31.16 (FD002), 16.07 vs 18.40 (FD003), 28.08 vs 31.15 (FD004); MAE and the
-  PHM08 asymmetric score agree on every subset (e.g. FD002 PHM08 13,027 vs
-  31,776). The sequence model earns its keep, and the margin is largest
-  exactly where the baseline is weakest (FD002/FD004).
+- **Headline (official test, last cycle; Kaggle v3, 2026-12-02): the LSTM
+  beats the gradient-boosting baseline on all four subsets** — RMSE 16.44
+  vs 18.27 (FD001), 28.79 vs 31.24 (FD002), 16.07 vs 18.56 (FD003), 28.25
+  vs 31.49 (FD004); MAE and the PHM08 asymmetric score agree on every
+  subset (e.g. FD002 PHM08 16,285 vs 44,598). The comparison in the table
+  is against the HistGB baseline retrained here; against the best baseline
+  per subset (XGBoost, Notebook 02) the LSTM still wins all four
+  (17.99 / 31.12 / 18.22 / 30.56).
 - **FD002/FD004 remain harder than FD001/FD003 under both models**
   (RMSE ~28–31 vs ~16–18). Operating regime matters more than model class
-  here — and both models under-predict RUL there (bias −7 to −9 cycles).
+  here — and both models under-predict RUL there (Kaggle bias: LSTM −9.4 /
+  −6.5, HistGB −8.5 / −6.5 on FD002/FD004).
 - **The biggest errors are on long remaining life.** LSTM error by true-RUL
-  bin: 0–25 cycles RMSE 5.4, 25–50 RMSE 9.1, 50–100 RMSE 21.3, 100+ RMSE
-  36.3 with bias −26.1. All 10 worst predictions are FD002/FD004 engines
-  with true RUL 150–195, predicted 72–117. Cause: training targets are
+  bin (Kaggle v2 predictions): 0–25 cycles RMSE 5.9, 25–50 RMSE 8.5,
+  50–100 RMSE 21.1, 100+ RMSE 37.2 with bias −26.6. All 10 worst
+  predictions are FD002/FD004 engines with true RUL 151–195, predicted
+  52–114. Cause: training targets are
   capped at 125 cycles (piecewise-linear RUL), so the model rarely predicts
   above ~125 — it is accurate near failure, which is where a missed
   prediction is operationally dangerous, and conservative far from failure.
@@ -210,7 +237,15 @@ md(nb, """## Findings
   capped target has less variance to explain. The honest comparison is
   test-vs-test, same target.
 - Random-split numbers are not repeated here (see Notebook 02, section 3):
-  they flatter the error by 75% and are never the headline.""")
+  they flatter the error by 75% and are never the headline.
+- **Baseline consistency.** This notebook retrains the baseline with
+  Notebook 02's exact HistGB configuration (150 iterations, lr 0.08) and
+  asserts its test RMSE matches `02_baseline_results.csv` — on Kaggle it
+  reads that file from the `turbofan-rul-outputs` dataset (v2, session
+  outputs). The old Notebook 04 used different hyperparameters (200 /
+  0.05, GroupKFold FD001 18.52); the official GroupKFold FD001 is now
+  17.89 on Kaggle (18.66 locally — a scikit-learn version difference,
+  same code).""")
 
 out = Path(__file__).parent.parent / "notebooks" / "04_honest_evaluation.ipynb"
 nbf.write(nb, out)

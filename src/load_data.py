@@ -63,7 +63,6 @@ def find_data_dir():
         Path.cwd().parent / "data" / "cmapss",
         Path.cwd() / "data",
         Path.cwd().parent / "data",
-        Path("/home/hatch/workspace/turbofan-rul/data/cmapss"),
     ]
     for cand in candidates:
         if not cand.exists():

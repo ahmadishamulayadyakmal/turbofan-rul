@@ -1,0 +1,9 @@
+subset,model,leave-engines-out RMSE (train),test RMSE,test MAE,test PHM08 score
+FD001,HistGB baseline,17.89,18.27,13.42,954.7
+FD001,LSTM,,16.44,12.23,468.4
+FD002,HistGB baseline,21.48,31.24,22.16,44598.2
+FD002,LSTM,,28.79,19.16,16284.6
+FD003,HistGB baseline,15.76,18.56,13.05,1623.6
+FD003,LSTM,,16.07,11.67,586.2
+FD004,HistGB baseline,19.35,31.49,24.06,12299.3
+FD004,LSTM,,28.25,20.25,8073.8

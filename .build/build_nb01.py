@@ -173,7 +173,7 @@ pd.DataFrame(rows).set_index("subset")""")
 
 md(nb, """## Findings
 
-- Four subsets, 708 training engines / 707 test engines in total; 160,359
+- Four subsets, 709 training engines / 707 test engines in total; 160,359
   training rows and 108,897 test rows. FD002/FD004 (six operating conditions)
   are the hard subsets; FD001 is the clean baseline.
 - Several sensors are constant within a subset and carry no signal — they are

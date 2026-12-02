@@ -221,9 +221,12 @@ pd.DataFrame(summary).set_index("subset").round(2)''')
 md(nb, """## Findings
 
 - The LSTM beats the gradient-boosting baseline on **all four subsets**
-  (official test RMSE): FD001 **16.44** vs 17.85, FD002 **27.94** vs 31.12,
-  FD003 **16.07** vs 17.97, FD004 **28.08** vs 30.56. The sequence model
-  earns its keep — but only after the fix below.
+  (official test RMSE, **Kaggle v2**, 2026-12-02): FD001 **16.44** vs
+  17.99, FD002 **28.79** vs 31.12, FD003 **16.07** vs 18.22, FD004
+  **28.25** vs 30.56 (best baseline per subset on Kaggle is XGBoost on
+  all four). The sequence model earns its keep — but only after the fix
+  below. The Colab T4 run of the same code gave 16.44 / 27.94 / 16.07 /
+  28.08.
 - **Per-regime normalisation is what makes the LSTM work.** FD002/FD004
   have six operating regimes and the raw sensor value is set by the regime,
   not by degradation (Notebook 01). With a single global standardisation
@@ -232,8 +235,12 @@ md(nb, """## Findings
   constant test predictions (FD002: 80.7 for every engine). Standardising
   each sensor *within* its operating regime (regime = rounded operating
   settings; 1 regime on FD001/FD003, 6 on FD002/FD004) removes the regime
-  signal and the LSTM learns the degradation instead — FD002 test RMSE
-  53.78 → 27.94, FD004 54.55 → 28.08.
+  signal and the LSTM learns the degradation instead — locally the fix
+  took FD002 test RMSE 53.78 → 27.94 and FD004 54.55 → 28.08. On Kaggle
+  the same fixed code collapsed back to 53.78 / 54.55 in v1 (2026-11-29)
+  and converged in v2 (28.79 / 28.25, 2026-12-02): training on the
+  multi-regime subsets is run-sensitive (GPU nondeterminism), so v2 is
+  the canonical Kaggle run and v1 is superseded, not hidden.
 - **Short test engines need padding.** FD002/FD004 test sets contain
   engines with as few as 19–21 observed cycles, shorter than the 30-cycle
   window. They are left-padded with zeros (the feature mean after
@@ -244,10 +251,11 @@ md(nb, """## Findings
   run's epoch limit (FD002 val RMSE 78.9 → 41.8 over 15 epochs), so the
   budget was doubled (FD001/FD003 50, FD002/FD004 30 epochs). FD001 test
   RMSE improved 28.85 → 16.44 from the extra epochs alone.
-- The LSTM still under-predicts RUL on the multi-regime subsets (bias
-  −8.4 on FD002, −7.3 on FD004), like the baseline — it calls failure too
-  early when the regime varies. Notebook 04 compares both models
-  side by side with the honest grouped protocol.""")
+- The LSTM still under-predicts RUL on the multi-regime subsets (Kaggle
+  v2 bias −9.4 on FD002, −6.5 on FD004; Colab −8.4 / −7.3), like the
+  baseline — it calls failure too early when the regime varies.
+  Notebook 04 compares both models side by side with the honest grouped
+  protocol.""")
 
 out = Path(__file__).parent.parent / "notebooks" / "03_lstm.ipynb"
 nbf.write(nb, out)

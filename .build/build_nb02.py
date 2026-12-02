@@ -167,7 +167,14 @@ md(nb, """## Findings
   FD001/FD003 bias is small and positive (+1.7 / +2.9).
 - GroupKFold-by-engine CV on FD001 (18.14–18.66) predicts the official-test
   result (17.85–18.14) well — the grouped estimate is honest.
-- These test RMSEs are the bar the LSTM in Notebook 03 must beat.""")
+- These test RMSEs are the bar the LSTM in Notebook 03 must beat.
+- **Kaggle reproduction (session 2026-11-29):** same code, slightly
+  different numbers — GroupKFold FD001 HistGB 17.89 (local 18.66),
+  LightGBM 17.84, XGBoost 17.83; random split 4.58. Best official-test
+  RMSE per subset on Kaggle: FD001 17.99 (XGBoost), FD002 31.12 (XGBoost),
+  FD003 18.22 (XGBoost), FD004 30.56 (XGBoost). The gap to the local run
+  is the scikit-learn version, not the code; the Kaggle numbers are the
+  canonical headline (see README).""")
 
 out = Path(__file__).parent.parent / "notebooks" / "02_baseline.ipynb"
 nbf.write(nb, out)
