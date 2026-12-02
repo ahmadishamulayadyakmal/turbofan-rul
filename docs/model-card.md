@@ -116,10 +116,12 @@ and documented, not hidden.
   Kaggle session outputs (`02_baseline_results.csv` from the NB02 session,
   `03_lstm_test_predictions.csv` from the NB03 v2 session); v1 mistakenly
   stored local/Colab tables. Copies in this repo: `outputs/kaggle/`.
-- The `outputs/` CSVs at repo root are the local/Colab-run tables, kept as
-  the second environment's evidence; the headline numbers in this card are
-  the Kaggle ones. (The local `outputs/04_honest_evaluation.csv` is the
-  2026-11-30 table, from before the hyperparameter unification — its
-  GroupKFold FD001 of 18.52 used the old 200/0.05 configuration.)
+- The `outputs/` CSVs at repo root are the Kaggle v2 session tables
+  (canonical, matching the headline numbers in this card):
+  `03_lstm_test_predictions.csv` from the NB03 v2 session and
+  `04_honest_evaluation.csv` from the NB04 v3 session (synced 2026-12-02).
+  `02_baseline_results.csv` at root is still the local/Colab-run table; its
+  Kaggle-session copy is in `outputs/kaggle/`. The superseded local tables
+  are preserved in git history (commit 7cda077f).
 - Data download: `data/README.md`. Requirements: `requirements.txt`
   (includes `jupyter` and `nbconvert`).
