@@ -1,3 +1,5 @@
+Moved to https://github.com/ahmadishamulayadyakmal/industrial-ml-benchmarks/tree/main/turbofan
+
 # Turbofan RUL — Predicting Remaining Useful Life of Jet Engines
 
 When should a jet engine be serviced before it fails? This project predicts
